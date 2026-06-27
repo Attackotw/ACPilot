@@ -133,7 +133,7 @@ export interface UserHarnessExtension {
 // Layer 3 — External Framework Harness reference
 // ─────────────────────────────────────────────────────────────────────
 
-export type ExternalFrameworkId = 'claude_code' | 'codex' | 'future';
+export type ExternalFrameworkId = 'acp_runtime' | 'codex' | 'future';
 
 export type ExternalExtensionKind =
   | 'mcp_server'
@@ -231,11 +231,11 @@ function exposureKeyForRuntime(
   runtimeId: RuntimeId,
 ): 'claudecode_sdk' | 'native' | 'codex_proxy' {
   switch (runtimeId) {
-    case 'claude_code':
+    case 'acp_runtime':
       return 'claudecode_sdk';
-    case 'codepilot_runtime':
+    case 'acp_runtime':
       return 'native';
-    case 'codex_runtime':
+    case 'acp_runtime':
       return 'codex_proxy';
   }
 }

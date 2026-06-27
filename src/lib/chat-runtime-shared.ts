@@ -95,11 +95,9 @@ export function chatRuntimeParamForSession(runtimePin: string | undefined | null
  * Pure: same constraints as `chatRuntimeParamForSession`.
  */
 export function agentRuntimeToChatRuntime(stored: string | undefined | null): ChatRuntime {
-  if (stored === 'native') return 'codepilot_runtime';
-  if (stored === 'codex_runtime') return 'codex_runtime';
-  // Default covers 'claude-code-sdk' + legacy 'auto' + undefined / null /
-  // any unknown value, matching the resolver's first-paint default.
-  return 'claude_code';
+  // ACPilot — single ACP runtime; any stored value resolves to it.
+  void stored;
+  return 'acp_runtime';
 }
 
 /**

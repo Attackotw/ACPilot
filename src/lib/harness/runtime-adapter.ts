@@ -211,7 +211,7 @@ export function renderHarnessExtensionFragment(bundle: HarnessBundle): string {
  */
 function buildBundleAndRender(
   input: RuntimeAdapterInput,
-  runtimeId: 'claude_code' | 'codepilot_runtime' | 'codex_runtime',
+  runtimeId: 'acp_runtime' | 'acp_runtime' | 'acp_runtime',
 ): { bundle: HarnessBundle; fragment: string } {
   const bundle = buildHarnessBundle({
     runtimeId,
@@ -269,7 +269,7 @@ export function adaptForClaudeCode(
   const compiled = compileContext({
     sessionId: input.sessionId,
     workingDirectory: input.workingDirectory,
-    runtimeId: 'claude_code',
+    runtimeId: 'acp_runtime',
     providerId: input.providerId,
     model: input.model,
     userPrompt: input.userPrompt,
@@ -280,7 +280,7 @@ export function adaptForClaudeCode(
   // Phase 5e review round 3 fix P1 #A — bundle goes through
   // buildHarnessBundle() (strong-validation builder) before
   // rendering. No raw-array shortcut.
-  const { fragment: extFragment } = buildBundleAndRender(input, 'claude_code');
+  const { fragment: extFragment } = buildBundleAndRender(input, 'acp_runtime');
   return {
     systemPromptAppend: composeSystemPromptWithExtensions(
       compiled.systemPromptText,
@@ -313,7 +313,7 @@ export function adaptForNative(
   const compiled = compileContext({
     sessionId: input.sessionId,
     workingDirectory: input.workingDirectory,
-    runtimeId: 'codepilot_runtime',
+    runtimeId: 'acp_runtime',
     providerId: input.providerId,
     model: input.model,
     userPrompt: input.userPrompt,
@@ -322,7 +322,7 @@ export function adaptForNative(
   });
   const hints: NativeHints | undefined = compiled.runtimeHints.native;
   // Phase 5e review round 3 fix P1 #A — bundle through builder.
-  const { fragment: extFragment } = buildBundleAndRender(input, 'codepilot_runtime');
+  const { fragment: extFragment } = buildBundleAndRender(input, 'acp_runtime');
   return {
     systemPromptText: composeSystemPromptWithExtensions(
       compiled.systemPromptText,
@@ -365,7 +365,7 @@ export function adaptForCodexProxy(
   const compiled = compileContext({
     sessionId: input.sessionId,
     workingDirectory: input.workingDirectory,
-    runtimeId: 'codex_runtime',
+    runtimeId: 'acp_runtime',
     providerId: input.providerId,
     model: input.model,
     userPrompt: input.userPrompt,
@@ -374,7 +374,7 @@ export function adaptForCodexProxy(
   });
   const hints: CodexProxyHints | undefined = compiled.runtimeHints.codex_proxy;
   // Phase 5e review round 3 fix P1 #A — bundle through builder.
-  const { fragment: extFragment } = buildBundleAndRender(input, 'codex_runtime');
+  const { fragment: extFragment } = buildBundleAndRender(input, 'acp_runtime');
   return {
     systemPromptInstructions: composeSystemPromptWithExtensions(
       compiled.systemPromptText,

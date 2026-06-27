@@ -48,14 +48,10 @@ export interface CapabilityDisplay {
 }
 
 const RUNTIME_LABEL_ZH: Record<RuntimeId, string> = {
-  claude_code: 'Claude Code',
-  codepilot_runtime: 'CodePilot',
-  codex_runtime: 'Codex',
+  acp_runtime: 'ACP (kimi)',
 };
 const RUNTIME_LABEL_EN: Record<RuntimeId, string> = {
-  claude_code: 'Claude Code',
-  codepilot_runtime: 'CodePilot',
-  codex_runtime: 'Codex',
+  acp_runtime: 'ACP (kimi)',
 };
 
 function runtimeLabel(runtimeId: RuntimeId, lang: 'zh' | 'en'): string {
@@ -235,40 +231,20 @@ export interface UserExtensionsSummary {
  *   - codex_runtime → perception_only (workspace_rule cross-runtime as text; mcp/skill/slash not on this path)
  */
 export const USER_EXTENSIONS_SUMMARY: Record<RuntimeId, UserExtensionsSummary> = {
-  claude_code: {
-    runtimeId: 'claude_code',
+  acp_runtime: {
+    runtimeId: 'acp_runtime',
     status: 'executable',
     label: { zh: '用户自定义 MCP / Skills', en: 'User MCP / Skills' },
     description: {
-      zh: 'Settings 里配置的 MCP / 项目 .mcp.json / .claude/skills / .claude/commands 斜杠命令 / 项目 CLAUDE.md 都可被调用或读取。',
-      en: 'Settings-configured MCP, project .mcp.json, .claude/skills, .claude/commands slash commands, and project CLAUDE.md are all available.',
-    },
-  },
-  codepilot_runtime: {
-    runtimeId: 'codepilot_runtime',
-    status: 'partial',
-    label: { zh: '用户自定义 MCP / Skills', en: 'User MCP / Skills' },
-    description: {
-      zh: 'Settings / 项目 .mcp.json 的 MCP 服务器与项目 CLAUDE.md 可用；.claude/skills 与 .claude/commands 斜杠命令是 Claude Code 专属，如需使用请切到 Claude Code。',
-      en: 'Settings / project .mcp.json MCP servers and project CLAUDE.md are wired; .claude/skills and .claude/commands slash commands are Claude Code-only — switch to Claude Code to use them.',
-    },
-  },
-  codex_runtime: {
-    runtimeId: 'codex_runtime',
-    status: 'perception_only',
-    label: { zh: '用户自定义 MCP / Skills', en: 'User MCP / Skills' },
-    description: {
-      zh: '项目 CLAUDE.md 作为文本提示对模型仍可见；但用户自定义 MCP / Skills / 斜杠命令在 Codex 这条路径上无法调用。如需使用，请切到 Claude Code 或 CodePilot。',
-      en: 'Project CLAUDE.md is still visible to the model as a text prompt, but user-defined MCP servers / Skills / slash commands cannot be called on the Codex path. Switch to Claude Code or CodePilot to use them.',
+      zh: 'ACP 后端(kimi code cli)自带工具与 MCP 支持,用户配置的 MCP / 项目配置可被调用。',
+      en: 'The ACP backend (kimi code cli) ships its own tools and MCP support; user-configured MCP / project config can be invoked.',
     },
   },
 };
 
-/** Convenience lookup with a defensive default — returns the codex
- *  variant as the conservative fallback if an unknown runtime id is
- *  passed (better to say "limited" than to overclaim). */
+/** Convenience lookup with a defensive default. */
 export function getUserExtensionsSummary(runtimeId: RuntimeId): UserExtensionsSummary {
-  return USER_EXTENSIONS_SUMMARY[runtimeId] ?? USER_EXTENSIONS_SUMMARY.codex_runtime;
+  return USER_EXTENSIONS_SUMMARY[runtimeId] ?? USER_EXTENSIONS_SUMMARY.acp_runtime;
 }
 
 // ─────────────────────────────────────────────────────────────────────
@@ -334,21 +310,21 @@ export const TOOL_NAME_TO_CAPABILITY_ID: Readonly<Record<string, string>> = {
  *  `capability-contract.ts:exposure.kind`). A coverage test pins
  *  this against the runtime matrix. */
 export const CAPABILITY_EXECUTABLE_RUNTIMES: Readonly<Record<string, readonly RuntimeId[]>> = {
-  widget: ['claude_code', 'codepilot_runtime', 'codex_runtime'],
-  memory: ['claude_code', 'codepilot_runtime', 'codex_runtime'],
-  tasks_and_notify: ['claude_code', 'codepilot_runtime', 'codex_runtime'],
-  image_generation: ['claude_code', 'codepilot_runtime', 'codex_runtime'],
-  media_import: ['claude_code', 'codepilot_runtime', 'codex_runtime'],
+  widget: ['acp_runtime', 'acp_runtime', 'acp_runtime'],
+  memory: ['acp_runtime', 'acp_runtime', 'acp_runtime'],
+  tasks_and_notify: ['acp_runtime', 'acp_runtime', 'acp_runtime'],
+  image_generation: ['acp_runtime', 'acp_runtime', 'acp_runtime'],
+  media_import: ['acp_runtime', 'acp_runtime', 'acp_runtime'],
   // Phase 5e round 8 follow-up (2026-05-18) — Native parity shipped;
   // assistant_buddy now executable on Claude Code + CodePilot Native.
   // Codex Runtime proxy still doesn't bridge the hatch flow.
-  assistant_buddy: ['claude_code', 'codepilot_runtime'],
+  assistant_buddy: ['acp_runtime', 'acp_runtime'],
   // Codex review P1 (2026-05-28) — dashboard + cli_tools now reach
   // codex_runtime via the mutation-level MCP split (read auto / write
   // approval). The capability-matrix layer promotes the cells; the static
   // map mirrors that so the cross-check coverage test stays green.
-  dashboard: ['claude_code', 'codepilot_runtime', 'codex_runtime'],
-  cli_tools: ['claude_code', 'codepilot_runtime', 'codex_runtime'],
+  dashboard: ['acp_runtime', 'acp_runtime', 'acp_runtime'],
+  cli_tools: ['acp_runtime', 'acp_runtime', 'acp_runtime'],
 };
 
 /**

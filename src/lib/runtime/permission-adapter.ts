@@ -78,7 +78,7 @@ export function translateClaudeCodePermissionRequest(
 
   return {
     type: 'permission_request',
-    runtimeId: 'claude_code',
+    runtimeId: 'acp_runtime',
     sessionId,
     requestId: sdkEvent.permissionRequestId,
     toolName: sdkEvent.toolName,
@@ -88,7 +88,7 @@ export function translateClaudeCodePermissionRequest(
     details: detailLines.length > 0 ? detailLines.join('\n') : undefined,
     permissionHints: permissionHints && permissionHints.length > 0 ? permissionHints : undefined,
     nativeRequestRef: {
-      runtimeId: 'claude_code',
+      runtimeId: 'acp_runtime',
       raw: sdkEvent,
     },
   };

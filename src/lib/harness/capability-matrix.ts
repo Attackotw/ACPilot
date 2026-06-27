@@ -100,31 +100,31 @@ export interface CapabilityMatrixCell {
 }
 
 const ALL_RUNTIMES: readonly RuntimeId[] = [
-  'claude_code',
-  'codepilot_runtime',
-  'codex_runtime',
+  'acp_runtime',
+  'acp_runtime',
+  'acp_runtime',
 ];
 
 function exposureKey(
   runtimeId: RuntimeId,
 ): 'claudecode_sdk' | 'native' | 'codex_proxy' {
   switch (runtimeId) {
-    case 'claude_code':
+    case 'acp_runtime':
       return 'claudecode_sdk';
-    case 'codepilot_runtime':
+    case 'acp_runtime':
       return 'native';
-    case 'codex_runtime':
+    case 'acp_runtime':
       return 'codex_proxy';
   }
 }
 
 function runtimeDisplayName(runtimeId: RuntimeId): string {
   switch (runtimeId) {
-    case 'claude_code':
+    case 'acp_runtime':
       return 'ClaudeCode SDK';
-    case 'codepilot_runtime':
+    case 'acp_runtime':
       return 'CodePilot Native';
-    case 'codex_runtime':
+    case 'acp_runtime':
       return 'Codex';
   }
 }
@@ -298,7 +298,7 @@ export function capabilityMatrixForRuntime(
   runtimeId: RuntimeId,
 ): readonly CapabilityMatrixCell[] {
   const base = HARNESS_CAPABILITIES.map((cap) => deriveCell(runtimeId, cap));
-  if (runtimeId !== 'codex_runtime') return base;
+  if (runtimeId !== 'acp_runtime') return base;
   return base.map(promoteCodexNativeSplitIfApplicable);
 }
 
@@ -406,7 +406,7 @@ export function capabilityMatrixForRuntimeProvider(
   // codex_runtime via the mutation-level split (see helper above) — that
   // promotion applies regardless of provider, so both APIs stay aligned.
   const base = capabilityMatrixForRuntime(runtimeId);
-  if (runtimeId !== 'codex_runtime' || providerId !== 'codex_account') {
+  if (runtimeId !== 'acp_runtime' || providerId !== 'codex_account') {
     return base;
   }
 
@@ -434,7 +434,7 @@ export function capabilityMatrixForRuntimeProvider(
       statusLine:
         'Codex Account 协议不开放第三方工具挂载，CodePilot 桥不可用。如需 CodePilot 内置能力，请切到 CodePilot Native 或 ClaudeCode SDK Runtime。',
       toolNames: [] as readonly string[],
-      suggestedRuntime: 'codepilot_runtime' as const,
+      suggestedRuntime: 'acp_runtime' as const,
     };
   });
 }

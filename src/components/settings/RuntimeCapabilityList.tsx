@@ -200,20 +200,20 @@ function trustBoundaryClass(
 function runtimeLabel(runtimeId: RuntimeId, isZh: boolean): string {
   if (isZh) {
     switch (runtimeId) {
-      case 'claude_code':
+      case 'acp_runtime':
         return 'Claude Code';
-      case 'codepilot_runtime':
+      case 'acp_runtime':
         return 'CodePilot';
-      case 'codex_runtime':
+      case 'acp_runtime':
         return 'Codex';
     }
   }
   switch (runtimeId) {
-    case 'claude_code':
+    case 'acp_runtime':
       return 'Claude Code';
-    case 'codepilot_runtime':
+    case 'acp_runtime':
       return 'CodePilot';
-    case 'codex_runtime':
+    case 'acp_runtime':
       return 'Codex';
   }
 }

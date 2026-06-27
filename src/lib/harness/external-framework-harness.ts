@@ -116,7 +116,7 @@ function scanClaudeCodeFramework(
   const claudeDir = path.join(home, '.claude');
   if (!existsSafe(claudeDir)) return out;
 
-  const isActive = activeFramework === 'claude_code';
+  const isActive = activeFramework === 'acp_runtime';
   const perceptionHintTpl = (kind: string) =>
     isActive
       ? undefined
@@ -134,7 +134,7 @@ function scanClaudeCodeFramework(
       const servers = parsed.mcpServers ?? {};
       for (const name of Object.keys(servers)) {
         out.push({
-          framework: 'claude_code',
+          framework: 'acp_runtime',
           kind: 'mcp_server',
           origin: mcpPath,
           id: `claude:mcp:${name}`,
@@ -154,7 +154,7 @@ function scanClaudeCodeFramework(
   const userClaudeMd = path.join(claudeDir, 'CLAUDE.md');
   if (existsSafe(userClaudeMd) && isFilenameSafe(userClaudeMd)) {
     out.push({
-      framework: 'claude_code',
+      framework: 'acp_runtime',
       kind: 'memory',
       origin: userClaudeMd,
       id: 'claude:CLAUDE.md',
@@ -170,7 +170,7 @@ function scanClaudeCodeFramework(
   const skillsDir = path.join(claudeDir, 'skills');
   for (const name of listSubdirsSafe(skillsDir)) {
     out.push({
-      framework: 'claude_code',
+      framework: 'acp_runtime',
       kind: 'skill',
       origin: path.join(skillsDir, name),
       id: `claude:skill:${name}`,
@@ -186,7 +186,7 @@ function scanClaudeCodeFramework(
   const commandsDir = path.join(claudeDir, 'commands');
   for (const name of listFilenamesSafe(commandsDir, '.md')) {
     out.push({
-      framework: 'claude_code',
+      framework: 'acp_runtime',
       kind: 'plugin',
       origin: path.join(commandsDir, name),
       id: `claude:cmd:${name.replace(/\.md$/, '')}`,

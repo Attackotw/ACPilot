@@ -55,14 +55,9 @@ export { isChatRuntimeParam, chatRuntimeParamForSession } from './chat-runtime-s
  * picker / resolver agree with what actually spawns.
  */
 export function getActiveChatRuntime(): ChatRuntime {
-  const concrete = resolveRuntime();
-  // Phase 5 Phase 3 (2026-05-13) — Codex Runtime registry id matches
-  // the canonical RuntimeId verbatim, so we can return it directly.
-  // The earlier two-runtime world mapped 'claude-code-sdk' →
-  // 'claude_code' and everything else → 'codepilot_runtime'.
-  if (concrete.id === 'codex_runtime') return 'codex_runtime';
-  if (concrete.id === 'claude-code-sdk') return 'claude_code';
-  return 'codepilot_runtime';
+  // ACPilot — single ACP runtime.
+  void resolveRuntime();
+  return 'acp_runtime';
 }
 
 /**
@@ -94,10 +89,7 @@ export function resolveChatRuntimeParam(param: ChatRuntimeParam): ChatRuntime {
  * data-plane prerequisite that makes the migration possible.
  */
 export function resolveRuntimeForSession(session: { runtime_pin?: string }): ChatRuntime {
-  const pin = session.runtime_pin;
-  // Phase 5 Phase 3 (2026-05-13) — codex_runtime is now a valid pin too.
-  if (pin === 'claude_code' || pin === 'codepilot_runtime' || pin === 'codex_runtime') {
-    return pin;
-  }
-  return getActiveChatRuntime();
+  // ACPilot — single ACP runtime.
+  void session;
+  return 'acp_runtime';
 }

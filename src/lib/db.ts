@@ -452,6 +452,12 @@ function migrateDb(db: Database.Database): void {
   if (!colNames.includes('context_summary_boundary_rowid')) {
     safeAddColumn(db, "ALTER TABLE chat_sessions ADD COLUMN context_summary_boundary_rowid INTEGER NOT NULL DEFAULT 0");
   }
+  // ACPilot — ACP session id persistence. The ACP runtime stores the
+  // kimi-side sessionId here so a chat session can resume via loadSession
+  // across reloads. Mirror of sdk_session_id / codex_thread_id.
+  if (!colNames.includes('acp_session_id')) {
+    safeAddColumn(db, "ALTER TABLE chat_sessions ADD COLUMN acp_session_id TEXT NOT NULL DEFAULT ''");
+  }
   db.exec("CREATE INDEX IF NOT EXISTS idx_sessions_runtime_status ON chat_sessions(runtime_status)");
 
   // Migrate is_active provider to default_provider_id setting
@@ -1309,6 +1315,16 @@ export function updateSessionTitle(id: string, title: string): void {
 export function updateSdkSessionId(id: string, sdkSessionId: string): void {
   const db = getDb();
   db.prepare('UPDATE chat_sessions SET sdk_session_id = ? WHERE id = ?').run(sdkSessionId, id);
+}
+
+/**
+ * ACPilot — ACP runtime session id persistence.
+ * Stores the kimi-side ACP sessionId so a chat session can resume
+ * via loadSession. Pass '' to clear. Called only from session-store.
+ */
+export function updateAcpSessionId(id: string, acpSessionId: string): void {
+  const db = getDb();
+  db.prepare('UPDATE chat_sessions SET acp_session_id = ? WHERE id = ?').run(acpSessionId, id);
 }
 
 /**

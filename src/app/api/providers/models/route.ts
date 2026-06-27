@@ -364,24 +364,7 @@ export async function GET(request: NextRequest) {
     //     skip the codex_account group this round.
     //   - any other runtime filter (claude_code / codepilot_runtime): skip
     //     Codex entirely — saves an unnecessary RPC.
-    if (runtimeFilter === 'codex_runtime') {
-      try {
-        const { buildCodexProviderModelGroup } = await import('@/lib/codex/models');
-        const codexGroup = await buildCodexProviderModelGroup({ timeoutMs: 2500 });
-        if (codexGroup) groups.push(codexGroup);
-      } catch {
-        /* degraded: Codex unreachable / timed out — no Codex group. */
-      }
-    } else if (!runtimeFilter) {
-      try {
-        const { buildCodexProviderModelGroup } = await import('@/lib/codex/models');
-        // cacheOnly — never spawn from the full-catalog path.
-        const codexGroup = await buildCodexProviderModelGroup({ cacheOnly: true });
-        if (codexGroup) groups.push(codexGroup);
-      } catch {
-        /* Codex module not available; ignore. */
-      }
-    }
+    // ACPilot — Codex runtime removed; no codex model group.
 
     // Phase 6 UI收口 P2 (2026-05-14) — every model row carries its
     // canonical compat annotations (`supportedRuntimes` +

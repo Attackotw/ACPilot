@@ -282,11 +282,11 @@ function exposureKeyForRuntime(
   runtimeId: RuntimeId,
 ): 'claudecode_sdk' | 'native' | 'codex_proxy' {
   switch (runtimeId) {
-    case 'claude_code':
+    case 'acp_runtime':
       return 'claudecode_sdk';
-    case 'codepilot_runtime':
+    case 'acp_runtime':
       return 'native';
-    case 'codex_runtime':
+    case 'acp_runtime':
       return 'codex_proxy';
   }
 }
@@ -585,7 +585,7 @@ export function compileContext(input: CompilerInput): CompiledContext {
     native?: NativeHints;
     codex_proxy?: CodexProxyHints;
   } = {};
-  if (input.runtimeId === 'claude_code') {
+  if (input.runtimeId === 'acp_runtime') {
     const mcpServerNames = enabled
       .map((c) => {
         const e = c.exposure.claudecode_sdk;
@@ -598,11 +598,11 @@ export function compileContext(input: CompilerInput): CompiledContext {
       mcpServerNames,
       allowedToolNames: toolDescriptors.map((t) => t.name),
     };
-  } else if (input.runtimeId === 'codepilot_runtime') {
+  } else if (input.runtimeId === 'acp_runtime') {
     runtimeHintsBuilder.native = {
       toolSetKeys: toolDescriptors.map((t) => t.name),
     };
-  } else if (input.runtimeId === 'codex_runtime') {
+  } else if (input.runtimeId === 'acp_runtime') {
     const builtinToolNames = new Set(toolDescriptors.map((t) => t.name));
     runtimeHintsBuilder.codex_proxy = {
       builtinToolNames,

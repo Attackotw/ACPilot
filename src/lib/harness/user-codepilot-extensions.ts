@@ -127,7 +127,7 @@ function executableForKind(
       // `mcpServers` option in `claude-client.ts`. CodePilot Native
       // mounts via `buildMcpToolSet()` in `agent-tools.ts:90` →
       // ai-sdk ToolSet. Both are real wire-ups.
-      if (runtimeId === 'codex_runtime') {
+      if (runtimeId === 'acp_runtime') {
         return {
           executable: false,
           perceptionHint:
@@ -146,14 +146,14 @@ function executableForKind(
       // prompt fragments as text on every Runtime path.
       return { executable: true };
     case 'skill':
-      if (runtimeId === 'claude_code') return { executable: true };
+      if (runtimeId === 'acp_runtime') return { executable: true };
       return {
         executable: false,
         perceptionHint:
           '`.claude/skills/` is a ClaudeCode SDK surface. The current Runtime cannot invoke it; switch to ClaudeCode SDK Runtime to use this skill.',
       };
     case 'slash_command':
-      if (runtimeId === 'claude_code') return { executable: true };
+      if (runtimeId === 'acp_runtime') return { executable: true };
       return {
         executable: false,
         perceptionHint:

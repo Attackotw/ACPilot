@@ -1133,7 +1133,7 @@ export function streamClaudeSdk(options: ClaudeStreamOptions): ReadableStream<st
             );
             userExtensions = scanUserCodePilotExtensions({
               workspacePath: resolvedWorkingDirectory.path,
-              runtimeId: 'claude_code',
+              runtimeId: 'acp_runtime',
             });
           } catch {
             // best-effort
@@ -1143,7 +1143,7 @@ export function streamClaudeSdk(options: ClaudeStreamOptions): ReadableStream<st
               '@/lib/harness/external-framework-harness'
             );
             externalExtensions = scanExternalFrameworkExtensions({
-              activeFramework: 'claude_code',
+              activeFramework: 'acp_runtime',
             });
           } catch {
             // best-effort

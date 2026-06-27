@@ -168,9 +168,9 @@ export function getModelCompat(args: {
       // Phase 5b: Codex Runtime now reaches these via the provider proxy.
       compat.claude_code_compatible = true;
       compat.codepilot_runtime_compatible = true;
-      supported.add('claude_code');
-      supported.add('codepilot_runtime');
-      supported.add('codex_runtime');
+      supported.add('acp_runtime');
+      supported.add('acp_runtime');
+      supported.add('acp_runtime');
       break;
     case 'claude_code_verified':
     case 'claude_code_experimental':
@@ -187,9 +187,9 @@ export function getModelCompat(args: {
       // Phase 5b: Codex Runtime also reaches these via the provider proxy.
       compat.claude_code_compatible = true;
       compat.codepilot_runtime_compatible = true;
-      supported.add('claude_code');
-      supported.add('codepilot_runtime');
-      supported.add('codex_runtime');
+      supported.add('acp_runtime');
+      supported.add('acp_runtime');
+      supported.add('acp_runtime');
       break;
     case 'openrouter_anthropic_skin':
       // OpenRouter Anthropic skin (`/api`, no `/v1`). Reachable from
@@ -204,8 +204,8 @@ export function getModelCompat(args: {
       // Phase 5b: Codex Runtime reaches this via the provider proxy
       // (Anthropic wire format), so codex_runtime is also supported.
       compat.claude_code_compatible = true;
-      supported.add('claude_code');
-      supported.add('codex_runtime');
+      supported.add('acp_runtime');
+      supported.add('acp_runtime');
       reasons.codepilot_runtime =
         'OpenRouter Anthropic skin URL (/api) — switch to /v1 skin for CodePilot Runtime';
       break;
@@ -227,8 +227,8 @@ export function getModelCompat(args: {
       // Phase 5b: Codex Runtime reaches this via the provider proxy
       // (OpenAI-compatible wire format), so codex_runtime is supported.
       compat.codepilot_runtime_compatible = true;
-      supported.add('codepilot_runtime');
-      supported.add('codex_runtime');
+      supported.add('acp_runtime');
+      supported.add('acp_runtime');
       reasons.claude_code =
         'OpenAI-compatible protocol — not reachable from Claude Code Runtime';
       break;
@@ -241,7 +241,7 @@ export function getModelCompat(args: {
       // is the future channel for the reverse direction (CodePilot
       // models reachable from Codex Runtime); the matrix is one-way
       // for the model side.
-      supported.add('codex_runtime');
+      supported.add('acp_runtime');
       reasons.claude_code =
         'Codex Account model — only reachable through Codex Runtime';
       reasons.codepilot_runtime =
@@ -254,8 +254,8 @@ export function getModelCompat(args: {
       // pick a wire format without knowing the provider type.
       compat.claude_code_compatible = true;
       compat.codepilot_runtime_compatible = true;
-      supported.add('claude_code');
-      supported.add('codepilot_runtime');
+      supported.add('acp_runtime');
+      supported.add('acp_runtime');
       reasons.codex_runtime = CODEX_PROXY_PENDING_REASON_ZH;
       break;
   }

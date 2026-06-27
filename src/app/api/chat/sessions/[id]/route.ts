@@ -83,12 +83,12 @@ export async function PATCH(
     // Force runtime_pin to codex_runtime when picking codex_account,
     // so the chat send route resolves a coherent (provider, runtime)
     // pair without needing the client to remember the linkage.
-    let coherenceForcedRuntime: 'codex_runtime' | null = null;
+    let coherenceForcedRuntime: 'acp_runtime' | null = null;
     if (body.provider_id === 'codex_account' && body.runtime_pin === undefined) {
       const currentPin = session.runtime_pin || '';
-      if (currentPin !== 'codex_runtime') {
-        updateSessionRuntime(id, 'codex_runtime');
-        coherenceForcedRuntime = 'codex_runtime';
+      if (currentPin !== 'acp_runtime') {
+        updateSessionRuntime(id, 'acp_runtime');
+        coherenceForcedRuntime = 'acp_runtime';
         runtimePinChanged = true;
       }
     }
@@ -122,7 +122,7 @@ export async function PATCH(
           { modelChanged, providerChanged, runtimePinChanged, oldSdkSessionId: session.sdk_session_id.slice(0, 8) + '...' }
         );
       }
-      clearRuntimeSessionRef(id, 'claude_code');
+      clearRuntimeSessionRef(id, 'acp_runtime');
     }
     if (body.permission_profile !== undefined) {
       if (body.permission_profile !== 'default' && body.permission_profile !== 'full_access') {

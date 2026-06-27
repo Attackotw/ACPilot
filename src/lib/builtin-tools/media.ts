@@ -144,7 +144,7 @@ export function createMediaTools(options?: MediaToolOptions) {
             emitBuiltinEvent(
               sessionId,
               makeToolCompleted(
-                { runtimeId: 'codepilot_runtime', sessionId },
+                { runtimeId: 'acp_runtime', sessionId },
                 {
                   toolId: toolCallId,
                   output: `Media imported: ${localPath}`,
@@ -219,7 +219,7 @@ export function createMediaTools(options?: MediaToolOptions) {
             emitBuiltinEvent(
               sessionId,
               makeToolCompleted(
-                { runtimeId: 'codepilot_runtime', sessionId },
+                { runtimeId: 'acp_runtime', sessionId },
                 {
                   toolId: toolCallId,
                   output: text,
