@@ -92,6 +92,10 @@ function NewChatPageInner() {
   const [errorBanner, setErrorBanner] = useState<{ message: string; description?: string } | null>(null);
   const [recentProjects, setRecentProjects] = useState<string[]>([]);
   const [hasProvider, setHasProvider] = useState(true); // assume true until checked
+  // ACPilot — single ACP runtime. ACP needs no CodePilot provider
+  // (backend is kimi cli), so provider gating is bypassed below.
+  const globalRuntime = useGlobalAgentRuntime();
+  const isAcpRuntime = true; // only runtime in ACPilot
   // True when the runtime-filtered /api/providers/models call succeeded
   // but returned an empty list — i.e. user has providers configured but
   // none are compatible with the active runtime. Distinct from
@@ -174,6 +178,8 @@ function NewChatPageInner() {
   // about "have you ever set up a traditional provider", which is
   // still a meaningful question even when codex is available.
   const canSendWithCurrentProvider = useMemo(() => {
+    // ACPilot — ACP runtime uses kimi cli as backend, no CodePilot provider needed.
+    if (isAcpRuntime) return true;
     if (!currentModel || !currentProviderId) return false;
     // Codex Account bypasses the /api/setup gate — the resolver
     // already proved this pair is reachable under the active runtime
@@ -232,7 +238,6 @@ function NewChatPageInner() {
   // through the (still-scaffolded) provider proxy. `globalRuntime`
   // is hoisted from below so we can resolve `'auto'` here using
   // the global `agent_runtime` setting.
-  const globalRuntime = useGlobalAgentRuntime();
   const sessionRuntimeParam = effectiveChatRuntime(runtimePin, globalRuntime.agentRuntime);
 
   // Run Checkpoint signals — session-scoped only, no global health.
