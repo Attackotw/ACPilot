@@ -46,6 +46,7 @@
     ]
   },
   "dependencies": {
+    "@agentclientprotocol/sdk": "^0.25.1",
     "@ai-sdk/amazon-bedrock": "^4.0.77",
     "@ai-sdk/anthropic": "^3.0.70",
     "@ai-sdk/google": "^3.0.31",
