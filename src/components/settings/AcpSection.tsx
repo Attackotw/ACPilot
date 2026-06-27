@@ -4,10 +4,13 @@
  * ACPilot — ACP settings section. Configures the kimi CLI path used by
  * the ACP runtime to spawn `kimi acp`. Empty = auto-detect
  * (~/.kimi-code/bin/kimi → /opt/homebrew/bin/kimi → which kimi).
+ *
+ * NOTE: do NOT import @/lib/db here — it pulls better-sqlite3 (a native
+ * server-only module) into the browser bundle. Read the current value
+ * via the /api/settings/app endpoint instead.
  */
 
 import { useEffect, useState } from "react";
-import { getSetting } from "@/lib/db";
 
 export function AcpSection() {
   const [kimiPath, setKimiPath] = useState("");
@@ -15,7 +18,12 @@ export function AcpSection() {
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    setKimiPath(getSetting("kimi_path") ?? "");
+    fetch("/api/settings/app")
+      .then((r) => r.json())
+      .then((data) => {
+        setKimiPath(data?.settings?.kimi_path ?? "");
+      })
+      .catch(() => {});
   }, []);
 
   const save = async () => {
