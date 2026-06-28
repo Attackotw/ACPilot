@@ -1605,6 +1605,27 @@ export function resolveProviderForSession(
   intent: SessionRuntimeIntent,
   extras: Pick<ResolveOptions, 'useCase' | 'runtime'> = {},
 ): ResolvedProvider {
+  // ACPilot — single ACP runtime. The ACP adapter (kimi code cli) owns
+  // its own model/backend; CodePilot's provider catalog is irrelevant.
+  // Short-circuit with an ACP virtual provider so the UI defaults to
+  // "kimi (ACP)" instead of falling through to Claude/Anthropic, and the
+  // send route doesn't gate on a missing provider.
+  if (extras.runtime === 'acp_runtime') {
+    return {
+      provider: undefined,
+      protocol: 'anthropic',
+      authStyle: 'env_only',
+      model: 'kimi',
+      upstreamModel: 'kimi',
+      modelDisplayName: 'kimi (ACP)',
+      headers: {},
+      envOverrides: {},
+      roleModels: {},
+      hasCredentials: true,
+      availableModels: [],
+      settingSources: [],
+    };
+  }
   const sessionProviderId = intent.provider_id;
   const requestProviderId = intent.requestProviderId;
   // Validate whichever provider id will *actually* be sent to. We
