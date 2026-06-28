@@ -27,8 +27,15 @@ import {
   type SessionNotification,
   type RequestPermissionRequest,
   type RequestPermissionResponse,
+  type SessionConfigOption,
 } from '@agentclientprotocol/sdk';
 import { resolveKimiPath } from './path-resolver';
+
+/** A model option from kimi's model configOption (select type, id='model'). */
+export interface AcpModelOption {
+  value: string;
+  name: string;
+}
 
 interface PendingPermission {
   resolve: (response: RequestPermissionResponse) => void;
@@ -49,6 +56,8 @@ export class AcpClient {
   private permissionListeners = new Set<(params: RequestPermissionRequest) => void>();
   private stderrListeners = new Set<(line: string) => void>();
   private stderrBuf = '';
+  /** Cached model options from the first createSession (stable across sessions). */
+  private cachedModelOptions: AcpModelOption[] | null = null;
 
   async connect(binPath?: string): Promise<InitializeResponse> {
     if (this.connected) return this.initResponse!;
@@ -116,7 +125,47 @@ export class AcpClient {
 
   async createSession(cwd: string): Promise<NewSessionResponse> {
     this.requireConnected();
-    return await this.conn!.newSession({ cwd, mcpServers: [] });
+    const resp = await this.conn!.newSession({ cwd, mcpServers: [] });
+    // Cache model options from configOptions (select type, id='model').
+    // These are stable across sessions, so cache once for the models route.
+    this.cacheModelOptions(resp.configOptions);
+    return resp;
+  }
+
+  /** Extract & cache model options from a session's configOptions. */
+  private cacheModelOptions(configOptions: SessionConfigOption[] | null | undefined): void {
+    if (this.cachedModelOptions || !configOptions) return;
+    const modelOpt = configOptions.find(
+      (o) => o.type === 'select' && o.id === 'model',
+    ) as { type: 'select'; options?: Array<{ value: string; name: string }> } | undefined;
+    if (modelOpt?.options?.length) {
+      this.cachedModelOptions = modelOpt.options.map((o) => ({ value: o.value, name: o.name }));
+    }
+  }
+
+  /** Return cached kimi model options (empty if no session created yet). */
+  getModelOptions(): AcpModelOption[] {
+    return this.cachedModelOptions ?? [];
+  }
+
+  /**
+   * Set a session config option (e.g. switch model). Returns the refreshed
+   * configOptions. setSessionConfigOption is an optional agent capability —
+   * older kimi versions may not support it.
+   */
+  async setSessionConfigOption(
+    sessionId: string,
+    configId: string,
+    value: string,
+  ): Promise<SessionConfigOption[]> {
+    this.requireConnected();
+    if (!this.conn!.setSessionConfigOption) {
+      throw new Error('kimi version does not support setSessionConfigOption');
+    }
+    const resp = await this.conn!.setSessionConfigOption({ sessionId, configId, value });
+    // Refresh cache in case the option list changed.
+    if (resp?.configOptions) this.cacheModelOptions(resp.configOptions);
+    return resp?.configOptions ?? [];
   }
 
   async loadSession(sessionId: string, cwd: string): Promise<LoadSessionResponse> {

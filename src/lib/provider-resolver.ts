@@ -1611,13 +1611,18 @@ export function resolveProviderForSession(
   // "kimi (ACP)" instead of falling through to Claude/Anthropic, and the
   // send route doesn't gate on a missing provider.
   if (extras.runtime === 'acp_runtime') {
+    // ACPilot — pass through the requested model (from the picker) so the
+    // send route forwards it to acpRuntime.stream, which calls
+    // setSessionConfigOption to actually switch kimi's model. Fall back to
+    // the session's stored model, then 'kimi'.
+    const acpModel = intent.requestModel || intent.model || 'kimi';
     return {
       provider: undefined,
       protocol: 'anthropic',
       authStyle: 'env_only',
-      model: 'kimi',
-      upstreamModel: 'kimi',
-      modelDisplayName: 'kimi (ACP)',
+      model: acpModel,
+      upstreamModel: acpModel,
+      modelDisplayName: acpModel,
       headers: {},
       envOverrides: {},
       roleModels: {},

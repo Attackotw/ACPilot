@@ -137,6 +137,18 @@ export const acpRuntime: AgentRuntime = {
           }
           activeSessions.set(chatSessionId, acpSessionId);
 
+          // ACPilot — switch model if the picker selected a non-default one.
+          // options.model carries the chosen model value (e.g.
+          // 'deepseek/deepseek-chat'); setSessionConfigOption tells kimi to
+          // use it for this session. Best-effort: ignore if unsupported.
+          if (options.model && options.model !== 'kimi') {
+            try {
+              await client.setSessionConfigOption(acpSessionId, 'model', options.model);
+            } catch (err) {
+              console.warn('[ACP] setSessionConfigOption(model) failed:', err);
+            }
+          }
+
           // Subscribe to ACP updates → translate → SSE
           const unsubUpdate = client.onUpdate((notif) => {
             // ACPilot — handle agent_thought_chunk as a 'thinking' SSE event

@@ -92,22 +92,43 @@ export async function GET(request: NextRequest) {
     const providers = getAllProviders();
     const groups: ProviderModelGroup[] = [];
 
-    // ACPilot — ACP runtime uses kimi code cli as backend. Return a single
-    // "kimi (ACP)" group with one kimi model so the picker defaults to it
-    // instead of showing Claude Code models. Skip all legacy provider logic.
+    // ACPilot — ACP runtime uses kimi code cli as backend. Fetch the real
+    // model list from kimi's configOptions (createSession returns a select
+    // option with id='model' listing all supported providers/models). Skip
+    // all legacy provider logic.
     if (runtimeFilter === 'acp_runtime') {
+      let models: Array<{ label: string; value: string; upstreamModelId?: string; contextWindow?: number }> = [];
+      try {
+        const { getAcpClient } = await import('@/lib/acp/acp-client');
+        const client = getAcpClient();
+        await client.connect();
+        let opts = client.getModelOptions();
+        // Cache empty → no session created yet. Create a throwaway session
+        // to populate the cache (model list is stable across sessions).
+        if (opts.length === 0) {
+          await client.createSession(process.cwd());
+          opts = client.getModelOptions();
+        }
+        models = opts.map((o) => ({
+          label: o.name,
+          value: o.value,
+          upstreamModelId: o.value,
+          contextWindow: 128000,
+        }));
+      } catch (err) {
+        console.error('[providers/models] ACP model fetch failed:', err);
+      }
+      // Fallback to a single kimi entry if the fetch failed or returned empty.
+      if (models.length === 0) {
+        models = [{ label: 'kimi', value: 'kimi', upstreamModelId: 'kimi', contextWindow: 128000 }];
+      }
       const kimiGroup: ProviderModelGroup = {
         provider_id: 'acp',
         provider_name: 'kimi (ACP)',
         provider_type: 'anthropic',
         compat: 'claude_code_verified',
-        models: [{
-          label: 'kimi',
-          value: 'kimi',
-          upstreamModelId: 'kimi',
-          contextWindow: 128000,
-        }],
-        total_count: 1,
+        models,
+        total_count: models.length,
       };
       return Response.json({
         groups: [kimiGroup],
