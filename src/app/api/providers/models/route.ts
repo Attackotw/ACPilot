@@ -92,6 +92,29 @@ export async function GET(request: NextRequest) {
     const providers = getAllProviders();
     const groups: ProviderModelGroup[] = [];
 
+    // ACPilot — ACP runtime uses kimi code cli as backend. Return a single
+    // "kimi (ACP)" group with one kimi model so the picker defaults to it
+    // instead of showing Claude Code models. Skip all legacy provider logic.
+    if (runtimeFilter === 'acp_runtime') {
+      const kimiGroup: ProviderModelGroup = {
+        provider_id: 'acp',
+        provider_name: 'kimi (ACP)',
+        provider_type: 'anthropic',
+        compat: 'acp_runtime',
+        models: [{
+          label: 'kimi',
+          value: 'kimi',
+          upstreamModelId: 'kimi',
+          contextWindow: 128000,
+        }],
+        total_count: 1,
+      };
+      return Response.json({
+        groups: [kimiGroup],
+        default_provider_id: 'acp',
+      });
+    }
+
     // Show the built-in Claude Code provider group unless user explicitly chose AI SDK only.
     // Auto and Claude Code modes both need Claude Code models visible.
     const runtimeSetting = getSetting('agent_runtime') || 'auto';
