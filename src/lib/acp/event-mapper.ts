@@ -89,7 +89,10 @@ export function mapAcpUpdate(
         contextWindow: u.contextWindow,
       }];
     }
-    // Unmapped variants — preserve as unknown_item, never drop.
+    // Unmapped variants — silently skip in first-phase. These carry
+    // metadata (plan/thinking/mode/commands/config) that has no
+    // canonical render target yet. Dropping (not unknown_item) avoids
+    // the front-end rendering the raw payload as a chat message.
     case 'agent_thought_chunk':
     case 'user_message_chunk':
     case 'plan':
@@ -99,8 +102,8 @@ export function mapAcpUpdate(
     case 'current_mode_update':
     case 'config_option_update':
     case 'session_info_update':
-      return [{ ...base, type: 'unknown_item', sourceType: update.sessionUpdate, payload: update }];
+      return [];
     default:
-      return [{ ...base, type: 'unknown_item', sourceType: update.sessionUpdate ?? 'unknown', payload: update }];
+      return [];
   }
 }
