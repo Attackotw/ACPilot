@@ -94,45 +94,85 @@ export async function GET(request: NextRequest) {
 
     // ACPilot — ACP runtime uses kimi code cli as backend. Fetch the real
     // model list from kimi's configOptions (createSession returns a select
-    // option with id='model' listing all supported providers/models). Skip
-    // all legacy provider logic.
+    // option with id='model' listing all supported providers/models), then
+    // group by provider so the picker shows clear sections (Kimi / DeepSeek /
+    // MiniMax / Qwen / 小米) instead of one flat list. Skip all legacy logic.
     if (runtimeFilter === 'acp_runtime') {
-      let models: Array<{ label: string; value: string; upstreamModelId?: string; contextWindow?: number }> = [];
+      let opts: Array<{ value: string; name: string }> = [];
       try {
         const { getAcpClient } = await import('@/lib/acp/acp-client');
         const client = getAcpClient();
         await client.connect();
-        let opts = client.getModelOptions();
+        opts = client.getModelOptions();
         // Cache empty → no session created yet. Create a throwaway session
         // to populate the cache (model list is stable across sessions).
         if (opts.length === 0) {
           await client.createSession(process.cwd());
           opts = client.getModelOptions();
         }
-        models = opts.map((o) => ({
+      } catch (err) {
+        console.error('[providers/models] ACP model fetch failed:', err);
+      }
+
+      // Provider brand display names, keyed by the value's first path segment.
+      // opencode-go/* carries multiple brands — disambiguate by name keyword.
+      const brandName = (value: string, label: string): string => {
+        const seg = value.split('/')[0];
+        if (seg === 'kimi-code') return 'Kimi';
+        if (seg === 'deepseek') return 'DeepSeek';
+        if (seg === 'opencode-go') {
+          const l = label.toLowerCase();
+          if (l.includes('minimax')) return 'MiniMax';
+          if (l.includes('qwen')) return 'Qwen';
+          if (l.includes('mimo')) return '小米';
+          if (l.includes('kimi')) return 'Kimi';
+          return 'OpenCode Go';
+        }
+        return seg || 'kimi (ACP)';
+      };
+
+      // Group models by brand, preserving kimi's option order.
+      const brandOrder: string[] = [];
+      const byBrand = new Map<string, Array<{ label: string; value: string; upstreamModelId?: string; contextWindow?: number }>>();
+      for (const o of opts) {
+        const brand = brandName(o.value, o.name);
+        if (!byBrand.has(brand)) {
+          byBrand.set(brand, []);
+          brandOrder.push(brand);
+        }
+        byBrand.get(brand)!.push({
           label: o.name,
           value: o.value,
           upstreamModelId: o.value,
           contextWindow: 128000,
+        });
+      }
+
+      // Build one ProviderModelGroup per brand. Fallback to a single kimi
+      // entry if the fetch failed or returned empty.
+      let groups: ProviderModelGroup[];
+      if (byBrand.size === 0) {
+        groups = [{
+          provider_id: 'acp',
+          provider_name: 'kimi (ACP)',
+          provider_type: 'anthropic',
+          compat: 'claude_code_verified',
+          models: [{ label: 'kimi', value: 'kimi', upstreamModelId: 'kimi', contextWindow: 128000 }],
+          total_count: 1,
+        }];
+      } else {
+        groups = brandOrder.map((brand, i) => ({
+          provider_id: `acp_${i}`,
+          provider_name: brand,
+          provider_type: 'anthropic',
+          compat: 'claude_code_verified',
+          models: byBrand.get(brand)!,
+          total_count: byBrand.get(brand)!.length,
         }));
-      } catch (err) {
-        console.error('[providers/models] ACP model fetch failed:', err);
       }
-      // Fallback to a single kimi entry if the fetch failed or returned empty.
-      if (models.length === 0) {
-        models = [{ label: 'kimi', value: 'kimi', upstreamModelId: 'kimi', contextWindow: 128000 }];
-      }
-      const kimiGroup: ProviderModelGroup = {
-        provider_id: 'acp',
-        provider_name: 'kimi (ACP)',
-        provider_type: 'anthropic',
-        compat: 'claude_code_verified',
-        models,
-        total_count: models.length,
-      };
       return Response.json({
-        groups: [kimiGroup],
-        default_provider_id: 'acp',
+        groups,
+        default_provider_id: groups[0]?.provider_id ?? 'acp',
       });
     }
 
