@@ -147,9 +147,19 @@ export const acpRuntime: AgentRuntime = {
           // Subscribe to permission requests → translate → SSE (via unknown_item channel)
           const unsubPerm = client.onPermissionRequest((params) => {
             const permEvent = translateAcpPermissionRequest(params, RUNTIME_ID, chatSessionId);
+            // Emit as a 'permission_request' SSE event (not 'status') so the
+            // front-end routes it to the permission prompt UI instead of
+            // rendering the payload as a chat message. Field names align
+            // with PermissionRequestEvent in src/types/index.ts.
             tryEnqueue(`data: ${JSON.stringify({
-              type: 'status',
-              data: JSON.stringify({ kind: 'permission_request', payload: permEvent }),
+              type: 'permission_request',
+              data: JSON.stringify({
+                permissionRequestId: permEvent.requestId,
+                toolName: permEvent.toolName,
+                toolInput: permEvent.toolInput ?? {},
+                toolUseId: permEvent.toolUseId ?? '',
+                description: permEvent.subject,
+              }),
             })}\n\n`);
           });
           unsubscribers.push(unsubPerm);

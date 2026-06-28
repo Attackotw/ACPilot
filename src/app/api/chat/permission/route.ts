@@ -3,6 +3,8 @@ import { resolvePendingPermission } from '@/lib/permission-registry';
 import { getPermissionRequest } from '@/lib/db';
 import type { PermissionResponseRequest } from '@/types';
 import type { NativePermissionResult } from '@/lib/types/agent-types';
+import { getAcpClient } from '@/lib/acp/acp-client';
+import { resolveAcpPermission } from '@/lib/acp/approval-bridge';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -16,6 +18,17 @@ export async function POST(request: NextRequest) {
       return new Response(
         JSON.stringify({ error: 'permissionRequestId and decision are required' }),
         { status: 400, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+
+    // ACPilot — ACP permission requests use an in-memory bridge (not DB).
+    // Their ids start with 'acp-'. Resolve via the ACP approval bridge.
+    if (permissionRequestId.startsWith('acp-')) {
+      const outcome = decision.behavior === 'allow' ? 'allow' : 'deny';
+      resolveAcpPermission(getAcpClient(), permissionRequestId, outcome);
+      return new Response(
+        JSON.stringify({ success: true }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
       );
     }
 
