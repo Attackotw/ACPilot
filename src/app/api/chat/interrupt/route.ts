@@ -15,6 +15,7 @@ export const dynamic = 'force-dynamic';
  *                  kept running, the stream never closed, and the session lock
  *                  renewed forever → "Stop 后无法发送新指令")
  * - SDK:           conversation.interrupt() on the CLI subprocess
+ * - ACP (ACPilot): acpRuntime.interrupt() → kimi acp cancel notification
  */
 export async function POST(request: NextRequest) {
   try {
@@ -24,9 +25,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'sessionId is required' }, { status: 400 });
     }
 
-    // Native + Codex runtimes share the registry import. Each is independently
-    // try/caught so a missing/erroring runtime can't block the next one.
-    const attempted: Record<string, boolean> = { native: false, codex_runtime: false, sdk: false };
+    // Native + Codex + ACP runtimes share the registry import. Each is
+    // independently try/caught so a missing/erroring runtime can't block
+    // the next one.
+    const attempted: Record<string, boolean> = { native: false, codex_runtime: false, sdk: false, acp_runtime: false };
 
     try {
       const { getRuntime } = await import('@/lib/runtime');
@@ -50,6 +52,16 @@ export async function POST(request: NextRequest) {
           attempted.codex_runtime = true;
         }
       } catch { /* codex not available */ }
+
+      // ACPilot — Try ACP runtime (kimi acp cancel). interrupt() is
+      // best-effort and no-ops when there's no active session.
+      try {
+        const acpRt = getRuntime('acp_runtime');
+        if (acpRt) {
+          acpRt.interrupt(sessionId);
+          attempted.acp_runtime = true;
+        }
+      } catch { /* acp not available */ }
     } catch { /* runtime registry not available */ }
 
     // Try SDK runtime (conversation.interrupt)
