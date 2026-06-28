@@ -100,7 +100,7 @@ export async function GET(request: NextRequest) {
         provider_id: 'acp',
         provider_name: 'kimi (ACP)',
         provider_type: 'anthropic',
-        compat: 'unknown',
+        compat: 'claude_code_verified',
         models: [{
           label: 'kimi',
           value: 'kimi',
