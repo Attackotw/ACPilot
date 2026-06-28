@@ -139,6 +139,18 @@ export const acpRuntime: AgentRuntime = {
 
           // Subscribe to ACP updates → translate → SSE
           const unsubUpdate = client.onUpdate((notif) => {
+            // ACPilot — handle agent_thought_chunk as a 'thinking' SSE event
+            // (CodePilot's RuntimeRunEvent has no thinking type, so this is
+            // emitted directly rather than via canonicalToSseLine). The
+            // front-end useSSEStream routes 'thinking' to the reasoning UI.
+            const update = (notif as { update?: { sessionUpdate?: string; content?: { text?: string } } }).update;
+            if (update?.sessionUpdate === 'agent_thought_chunk') {
+              const text = update.content?.text ?? '';
+              if (text) {
+                tryEnqueue(`data: ${JSON.stringify({ type: 'thinking', data: text })}\n\n`);
+              }
+              return;
+            }
             const events = mapAcpUpdate(notif, RUNTIME_ID, chatSessionId);
             for (const ev of events) tryEnqueue(canonicalToSseLine(ev));
           });
