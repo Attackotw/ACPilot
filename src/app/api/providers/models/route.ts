@@ -114,20 +114,15 @@ export async function GET(request: NextRequest) {
         console.error('[providers/models] ACP model fetch failed:', err);
       }
 
-      // Provider brand display names, keyed by the value's first path segment.
-      // opencode-go/* carries multiple brands — disambiguate by name keyword.
-      const brandName = (value: string, label: string): string => {
+      // Provider display names, keyed by the value's first path segment
+      // (the actual provider key, not the model brand). opencode-go/* stays
+      // one group even though it carries MiniMax/Qwen/MiMo models — they're
+      // all served through the same OpenCode Go provider.
+      const brandName = (value: string): string => {
         const seg = value.split('/')[0];
-        if (seg === 'kimi-code') return 'Kimi';
+        if (seg === 'kimi-code') return 'Kimi Code';
         if (seg === 'deepseek') return 'DeepSeek';
-        if (seg === 'opencode-go') {
-          const l = label.toLowerCase();
-          if (l.includes('minimax')) return 'MiniMax';
-          if (l.includes('qwen')) return 'Qwen';
-          if (l.includes('mimo')) return '小米';
-          if (l.includes('kimi')) return 'Kimi';
-          return 'OpenCode Go';
-        }
+        if (seg === 'opencode-go') return 'OpenCode Go';
         return seg || 'kimi (ACP)';
       };
 
@@ -135,7 +130,7 @@ export async function GET(request: NextRequest) {
       const brandOrder: string[] = [];
       const byBrand = new Map<string, Array<{ label: string; value: string; upstreamModelId?: string; contextWindow?: number }>>();
       for (const o of opts) {
-        const brand = brandName(o.value, o.name);
+        const brand = brandName(o.value);
         if (!byBrand.has(brand)) {
           byBrand.set(brand, []);
           brandOrder.push(brand);
