@@ -32,16 +32,26 @@ export function translateAcpPermissionRequest(
     title?: string;
     kind?: string;
     rawInput?: unknown;
+    content?: Array<{ type?: string; content?: { text?: string } }>;
   };
+  // kimi puts the command text in content[].content.text (e.g.
+  // "Requesting approval to Running: ls -la ..."), not in rawInput.
+  // Extract it for display in the permission card.
+  const contentText = tc?.content
+    ?.map((c) => c?.content?.text ?? '')
+    .filter(Boolean)
+    .join('\n') ?? '';
+  const toolInput = tc?.rawInput as Record<string, unknown> | undefined;
+  const displayInput = toolInput ?? (contentText ? { command: contentText } : undefined);
   return {
     type: 'permission_request',
     runtimeId,
     sessionId: chatSessionId,
     requestId,
     toolName: tc?.title ?? tc?.kind ?? 'tool',
-    toolInput: tc?.rawInput as Record<string, unknown> | undefined,
+    toolInput: displayInput,
     toolUseId: tc?.toolCallId,
-    subject: tc?.title ?? 'Permission requested',
+    subject: contentText || tc?.title || 'Permission requested',
     details: tc?.kind ? `Tool kind: ${tc.kind}` : undefined,
     nativeRequestRef: { runtimeId, raw: { acpSessionId: params.sessionId, options: params.options } },
   };
