@@ -239,6 +239,8 @@ function NewChatPageInner() {
   // is hoisted from below so we can resolve `'auto'` here using
   // the global `agent_runtime` setting.
   const sessionRuntimeParam = effectiveChatRuntime(runtimePin, globalRuntime.agentRuntime);
+  // ACPilot debug — confirm runtime param flows through
+  if (typeof window !== 'undefined') console.log('[ACPilot] sessionRuntimeParam =', sessionRuntimeParam, 'globalRuntime.agentRuntime =', globalRuntime.agentRuntime);
 
   // Run Checkpoint signals — session-scoped only, no global health.
   //

@@ -182,7 +182,9 @@ export function useProviderModels(
     // (see `compatibleProviderGroups` below), so existing
     // `noCompatibleProvider` / `providerWasFilteredOut` / auto-fallback
     // semantics are preserved.
-    const url = '/api/providers/models';
+    const url = runtime && runtime !== 'auto'
+      ? `/api/providers/models?runtime=${runtime}`
+      : '/api/providers/models';
     setFetchState('idle');
     fetch(url, { signal })
       .then((r) => {
