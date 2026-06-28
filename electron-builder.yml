@@ -1,9 +1,9 @@
-appId: com.codepilot.app
-productName: CodePilot
+appId: com.acpilot.app
+productName: ACPilot
 publish:
   provider: github
-  owner: op7418
-  repo: CodePilot
+  owner: Attackotw
+  repo: ACPilot
 directories:
   output: release
 files:
