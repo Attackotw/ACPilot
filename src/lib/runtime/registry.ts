@@ -17,12 +17,19 @@
 
 import type { AgentRuntime } from './types';
 import { getSetting } from '@/lib/db';
+import { acpRuntime } from '@/lib/acp/runtime';
 
 const runtimes = new Map<string, AgentRuntime>();
 
 export function registerRuntime(runtime: AgentRuntime): void {
   runtimes.set(runtime.id, runtime);
 }
+
+// ACPilot — ensure the ACP runtime is registered at module load. Some
+// callers (claude-client.ts) import resolveRuntime from THIS file
+// directly (not the barrel index), so the index.ts side-effect
+// registration may never fire. Register here to be safe.
+registerRuntime(acpRuntime);
 
 export function getRuntime(id: string): AgentRuntime | undefined {
   return runtimes.get(id);
@@ -69,86 +76,11 @@ export function getAvailableRuntimes(): AgentRuntime[] {
  *      treatment instead.
  *   4. Auto: SDK if CLI binary exists, else native.
  */
-export function resolveRuntime(overrideId?: string, _providerId?: string): AgentRuntime {
-  const settingId = getSetting('agent_runtime');
-
-  // 0. Codex Runtime explicit (override or stored setting) — beats cli_enabled.
-  const wantsCodex =
-    overrideId === 'codex_runtime'
-    || ((!overrideId || overrideId === 'auto') && settingId === 'codex_runtime');
-  if (wantsCodex) {
-    const codex = getRuntime('codex_runtime');
-    if (codex?.isAvailable()) return codex;
-    // Fall through if Codex isn't registered / unavailable. The chat
-    // send path (streamClaude) and provider resolver gate this earlier
-    // for `codex_account` providers; we don't try to fall back to a
-    // legacy runtime here because Codex Account models can't run on
-    // anything else (different wire format).
-  }
-
-  // 1. Explicit override (other than codex_runtime, handled above). Runs
-  //    BEFORE the cli_enabled short-circuit — Phase 5e Round 8 fix.
-  //
-  //    Previously, a session pinned to `claude-code-sdk` with the global
-  //    `agent_runtime` set to CodePilot/Codex (which auto-sets
-  //    `cli_enabled='false'`) would silently demote to Native because
-  //    the cli_enabled gate fired first. UI showed "Claude Code" while
-  //    the backend actually ran Native. That's the unacceptable "lying
-  //    about which engine ran" failure mode the user called out.
-  //
-  //    Fix: honor explicit override first. If it targets SDK and SDK is
-  //    unavailable, fail-closed with a clear error — never silently
-  //    substitute another runtime.
-  if (overrideId && overrideId !== 'auto') {
-    const r = getRuntime(overrideId);
-    if (r?.isAvailable()) return r;
-    if (overrideId === 'claude-code-sdk') {
-      throw new Error(
-        'Claude Code is pinned for this session, but the Claude Code CLI is not installed or not detected. '
-        + 'Install the Claude Code CLI, or switch this session to CodePilot or Codex Runtime.',
-      );
-    }
-  }
-
-  // 2. cli_enabled=false short-circuit — only applies when no explicit
-  //    override above demanded SDK; codex already handled in step 0.
-  //    This covers `agent_runtime='auto'` / unset with the legacy
-  //    cli-disabled toggle.
-  const cliDisabled = getSetting('cli_enabled') === 'false';
-  if (cliDisabled) {
-    const native = getRuntime('native');
-    if (native) return native;
-    throw new Error('Native runtime not registered but CLI is disabled. This is a bug.');
-  }
-
-  // 3. Global setting (other than codex_runtime, handled above). Legacy
-  //    behavior: try the setting, fall through to auto-detect if it's
-  //    not available. We do NOT throw here — the global setting is
-  //    less-explicit than a session pin / override, and the long-
-  //    standing UX is that an outdated stored preference quietly falls
-  //    back. The fail-closed behavior is reserved for an explicit
-  //    override (step 1) — that's a strong user intent for THIS
-  //    request, not a stale stored value from months ago.
-  if (settingId && settingId !== 'auto') {
-    const r = getRuntime(settingId);
-    if (r?.isAvailable()) return r;
-  }
-
-  // 4. Auto: CLI installed → SDK, otherwise Native.
-  //    No credential inference — missing credentials are caught earlier at
-  //    /api/chat by hasCodePilotProvider(); if we reach this point the user
-  //    has at least one provider source the caller expects to work.
-  const sdk = getRuntime('claude-code-sdk');
-  if (sdk?.isAvailable()) return sdk;
-
-  const native = getRuntime('native');
-  if (native?.isAvailable()) return native;
-
-  // Last resort: return native even if "unavailable" — it only needs an API key,
-  // and will produce a clear error message if credentials are missing.
-  if (native) return native;
-
-  throw new Error('No agent runtime registered. This is a bug — please report it.');
+export function resolveRuntime(_overrideId?: string, _providerId?: string): AgentRuntime {
+  // ACPilot — single ACP runtime. Any override / setting resolves to it.
+  const r = getRuntime('acp_runtime');
+  if (!r) throw new Error('ACP runtime not registered. This is a bug — please report it.');
+  return r;
 }
 
 /**
