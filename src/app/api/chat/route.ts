@@ -14,6 +14,7 @@ import { wrapController } from '@/lib/safe-stream';
 import { ensureSchedulerRunning } from '@/lib/task-scheduler';
 import { predictNativeRuntime } from '@/lib/runtime';
 import { hasCodePilotProvider } from '@/lib/provider-presence';
+import { isKimiAvailable } from '@/lib/acp/path-resolver';
 import { createSessionLockSettler } from '@/lib/session-lock-settle';
 
 // codex-stop-recovery Phase 3 — after the request aborts (Stop force-abort /
@@ -54,7 +55,10 @@ export async function POST(request: NextRequest) {
     // Precondition: CodePilot must have a provider configured. ~/.claude/settings.json
     // (cc-switch, CLI login) is intentionally NOT counted — users with only that source
     // are redirected to the setup flow to add a proper CodePilot provider.
-    if (!hasCodePilotProvider()) {
+    //
+    // ACPilot — ACP runtime uses kimi code cli as backend; no CodePilot
+    // provider is needed. Skip this gate when kimi is available.
+    if (!hasCodePilotProvider() && !isKimiAvailable()) {
       return new Response(
         JSON.stringify({
           error: 'No provider configured in CodePilot.',
