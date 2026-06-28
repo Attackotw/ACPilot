@@ -146,7 +146,9 @@ export const acpRuntime: AgentRuntime = {
 
           // Subscribe to permission requests → translate → SSE (via unknown_item channel)
           const unsubPerm = client.onPermissionRequest((params) => {
-            const permEvent = translateAcpPermissionRequest(params, RUNTIME_ID, chatSessionId);
+            const permEvent = translateAcpPermissionRequest(params, RUNTIME_ID, chatSessionId) as {
+              requestId: string; toolName: string; toolInput?: Record<string, unknown>; toolUseId?: string; subject: string;
+            };
             // Emit as a 'permission_request' SSE event (not 'status') so the
             // front-end routes it to the permission prompt UI instead of
             // rendering the payload as a chat message. Field names align
