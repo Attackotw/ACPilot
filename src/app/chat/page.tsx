@@ -548,6 +548,13 @@ function NewChatPageInner() {
     const checkProvider = () => {
       // Lock sending while we re-resolve the model/provider
       setModelReady(false);
+      // ACPilot — ACP runtime uses kimi cli as backend; no CodePilot
+      // provider setup is needed. Skip the /api/setup gate entirely.
+      if (isAcpRuntime) {
+        setHasProvider(true);
+        setModelReady(true);
+        return;
+      }
       fetch('/api/setup')
         .then(r => r.ok ? r.json() : null)
         .then(data => {
@@ -746,7 +753,7 @@ function NewChatPageInner() {
       // `model: '', provider_id: ''` to /api/chat/sessions and the server
       // would resolve them via the env-default chain, silently bypassing
       // the runtime gate that just hid every option in the picker.
-      if (noCompatibleProvider) {
+      if (!isAcpRuntime && noCompatibleProvider) {
         setErrorBanner({
           message: t('error.providerUnavailable'),
           description: t('chat.empty.noProvider'),
@@ -1287,7 +1294,7 @@ function NewChatPageInner() {
         onSend={sendFirstMessage}
         onCommand={handleCommand}
         onStop={stopStreaming}
-        disabled={!modelReady || noCompatibleProvider}
+        disabled={!modelReady || (!isAcpRuntime && noCompatibleProvider)}
         isStreaming={isStreaming}
         modelName={currentModel}
         onModelChange={setCurrentModel}
