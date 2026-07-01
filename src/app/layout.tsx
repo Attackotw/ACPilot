@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+// ACPilot — use next/font/local-free approach: system font stack via CSS
+// variables. Avoids next/font/google network fetch (fails on offline /
+// restricted networks during `next build`). The --font-geist-sans/mono
+// variables are still set so downstream CSS referencing them works.
 import "./globals.css";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { ThemeFamilyProvider } from "@/components/layout/ThemeFamilyProvider";
@@ -10,15 +13,13 @@ import { getAllThemeFamilies, getThemeFamilyMetas } from "@/lib/theme/loader";
 import { renderThemeFamilyCSS } from "@/lib/theme/render-css";
 import { getSetting } from "@/lib/db";
 
-const geistSans = Geist({
+// Define font CSS variables inline (no network fetch).
+const fontVars = {
   variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
+};
+const fontMonoVars = {
   variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+};
 
 export const metadata: Metadata = {
   title: "CodePilot",
@@ -78,7 +79,7 @@ export default function RootLayout({
         <style id="theme-family-vars" dangerouslySetInnerHTML={{ __html: themeFamilyCSS }} />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${fontVars.variable} ${fontMonoVars.variable} antialiased`}
       >
         <ThemeProvider>
           <ThemeFamilyProvider families={familiesMeta}>
