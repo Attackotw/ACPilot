@@ -345,13 +345,13 @@ export const MessageResponse = memo(
         "size-full [&>*:first-child]:mt-0 [&>*:last-child]:mb-0",
         className
       )}
-      plugins={streamdownPlugins}
+      plugins={streamdownPlugins as any}
       // Round 12 chat UI refresh — every markdown element rendered
       // here goes through CHAT_MARKDOWN_COMPONENTS so tables, code
       // blocks, headings, lists, etc. all match the Widget-card
       // design language. Callers can still override individual
       // elements via the `components` prop (last-write-wins).
-      components={{ ...CHAT_MARKDOWN_COMPONENTS, ...components }}
+      components={{ ...CHAT_MARKDOWN_COMPONENTS, ...components } as any}
       {...props}
     />
   ),

@@ -352,7 +352,7 @@ export function UsageStatsSection() {
                 width={54}
               />
               <Tooltip
-                content={(props) => <ChartTooltip {...props} />}
+                content={(props: any) => <ChartTooltip {...props} />}
                 cursor={{ fill: "var(--color-accent)", opacity: 0.3 }}
               />
               <Legend
@@ -417,7 +417,7 @@ export function UsageStatsSection() {
                 width={64}
               />
               <Tooltip
-                content={(props: { active?: boolean; payload?: ReadonlyArray<RechartsPayloadItem>; label?: string | number }) => {
+                content={(props: any) => {
                   if (!props.active || !props.payload?.length) return null;
                   const v = props.payload[0]?.value ?? 0;
                   return (

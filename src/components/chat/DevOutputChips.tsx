@@ -176,7 +176,7 @@ export function DevOutputSegment({ text }: { text: string }) {
 
   return (
     <div ref={containerRef} onClick={onClick}>
-      <MessageResponse components={{ a: linkRenderer }}>{text}</MessageResponse>
+      <MessageResponse components={{ a: linkRenderer } as any}>{text}</MessageResponse>
     </div>
   );
 }

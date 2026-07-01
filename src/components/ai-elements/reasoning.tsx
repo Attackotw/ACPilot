@@ -218,7 +218,7 @@ export const ReasoningContent = memo(
       )}
       {...props}
     >
-      <Streamdown plugins={streamdownPlugins} {...props}>
+      <Streamdown plugins={streamdownPlugins as any} {...(props as any)}>
         {children}
       </Streamdown>
     </CollapsibleContent>
