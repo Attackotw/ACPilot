@@ -4117,33 +4117,47 @@ export function closeDb(): void {
 function registerShutdownHandlers(): void {
   let shuttingDown = false;
 
-  const shutdown = (signal: string) => {
+  const shutdown = async (signal: string) => {
     if (shuttingDown) return;
     shuttingDown = true;
-    console.log(`[db] Received ${signal}, closing database...`);
+    console.log(`[db] Received ${signal}, closing database and ACP client...`);
+
+    // Gracefully close the ACP (kimi code cli) child process so it doesn't
+    // orphan when the Next.js server is killed (e.g. terminal closed, Ctrl+C,
+    // or Electron before-quit → killServer). Without this the `kimi acp`
+    // subprocess is reparented to init and keeps running indefinitely.
+    // Best-effort: a failure here must not block DB shutdown.
+    try {
+      const { getAcpClient } = await import('@/lib/acp/acp-client');
+      await getAcpClient().close();
+    } catch (err) {
+      console.warn('[db] ACP client close failed:', err);
+    }
+
     closeDb();
   };
 
-  // 'exit' fires synchronously when the process is about to exit
-  process.on('exit', () => shutdown('exit'));
+  // 'exit' fires synchronously when the process is about to exit.
+  // Handlers here must be synchronous — use the sync close path only.
+  process.on('exit', () => {
+    closeDb();
+  });
 
   // Handle termination signals (Docker stop, systemd, Ctrl+C, etc.)
   process.on('SIGTERM', () => {
-    shutdown('SIGTERM');
-    process.exit(0);
+    shutdown('SIGTERM').finally(() => process.exit(0));
   });
   process.on('SIGINT', () => {
-    shutdown('SIGINT');
-    process.exit(0);
+    shutdown('SIGINT').finally(() => process.exit(0));
   });
 
-  // Handle Windows-specific close events
-  if (process.platform === 'win32') {
-    process.on('SIGHUP', () => {
-      shutdown('SIGHUP');
-      process.exit(0);
-    });
-  }
+  // SIGHUP fires when the controlling terminal closes (e.g. user closes the
+  // terminal window running `npm run dev`). Previously this was gated to
+  // Windows only, which meant macOS/Linux dev sessions orphaned the kimi
+  // subprocess on terminal close. Handle it on all platforms.
+  process.on('SIGHUP', () => {
+    shutdown('SIGHUP').finally(() => process.exit(0));
+  });
 }
 
 registerShutdownHandlers();

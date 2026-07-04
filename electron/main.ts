@@ -2469,6 +2469,22 @@ app.on('before-quit', async (e) => {
       } catch {
         /* best-effort — proceed to killServer regardless */
       }
+      // ACPilot — gracefully close the ACP (kimi code cli) child process
+      // before the Next server gets killed. The kimi subprocess is owned by
+      // the Next server process (spawned in acp-client.ts); if we kill the
+      // Next server without giving it a chance to SIGTERM kimi first, the
+      // `kimi acp` process orphans. The Next server's own SIGTERM handler
+      // (db.ts registerShutdownHandlers) also closes ACP as a backstop, but
+      // calling dispose here lets it finish within the killServer() 3s grace
+      // window instead of racing the hard kill. 1.5s budget — best-effort.
+      try {
+        await Promise.race([
+          fetch(`http://127.0.0.1:${serverPort}/api/acp/dispose`, { method: 'POST' }),
+          new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), 1500)),
+        ]);
+      } catch {
+        /* best-effort — the Next server's SIGTERM handler is the backstop */
+      }
     }
     await killServer();
     app.quit();

@@ -232,9 +232,30 @@ export class AcpClient {
     for (const [, p] of this.pendingPermissions) p.reject(new Error('closed'));
     this.pendingPermissions.clear();
     this.connected = false;
-    this.child?.kill('SIGTERM');
+
+    const child = this.child;
     this.child = null;
     this.conn = null;
+
+    if (!child) return;
+
+    // Graceful: SIGTERM first. If the kimi process hasn't exited after 3s
+    // (e.g. stuck in a long tool call or ignoring the signal), force-kill so
+    // it can't orphan. Resolves once the child is actually gone.
+    await new Promise<void>((resolve) => {
+      let settled = false;
+      const done = () => { if (!settled) { settled = true; resolve(); } };
+
+      child.once('exit', done);
+      child.kill('SIGTERM');
+
+      const timeout = setTimeout(() => {
+        try { child.kill('SIGKILL'); } catch { /* already dead */ }
+        done();
+      }, 3000);
+
+      child.once('exit', () => clearTimeout(timeout));
+    });
   }
 }
 
